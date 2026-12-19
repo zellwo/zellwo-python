@@ -1,4 +1,26 @@
-# Zellwo for Python
+<p align="center">
+  <a href="https://www.zellwo.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/zellwo-dark.svg">
+      <img src=".github/zellwo.svg" width="133" alt="Zellwo">
+    </picture>
+  </a>
+</p>
+
+<h1 align="center">Python SDK</h1>
+
+<p align="center">Sync contacts, log events and manage conversations with the Zellwo Basic API.</p>
+<p align="center">
+  <a href="https://github.com/zellwo/zellwo-python/releases/tag/v0.1.0">v0.1.0</a> · Python 3.11+ · <a href="LICENSE">MIT</a>
+</p>
+<p align="center">
+  <a href="https://www.zellwo.com/docs/sdk/">SDK guide</a> ·
+  <a href="https://www.zellwo.com/docs/api/">API reference</a> ·
+  <a href="examples/">Examples</a> ·
+  <a href="https://github.com/zellwo/zellwo-python/releases">Changelog</a>
+</p>
+
+## Installation
 
 Python 3.11 or later is required. Install the release in a virtual environment.
 
@@ -7,6 +29,8 @@ python -m pip install https://github.com/zellwo/zellwo-python/releases/download/
 ```
 
 Run `python examples/quickstart.py` from the source checkout for an offline example with a mock HTTPX transport.
+
+## Quickstart
 
 For a real integration configure the workspace slug and a server-only integration token from Settings › API & MCP.
 
@@ -24,8 +48,25 @@ with Zellwo(os.environ['ZELLWO_WORKSPACE'], os.environ['ZELLWO_TOKEN']) as clien
         raise
 ```
 
+## Features
+
+All 18 Basic API operations are available in v0.1.0. Use the [JavaScript widget](https://www.zellwo.com/docs/js/) for browser chat and tracking.
+
+| What you can do | Methods |
+| --- | --- |
+| Find, create, update or delete a contact. | `contacts.get`<br>`contacts.upsert`<br>`contacts.delete` |
+| Add a contact to a list or remove them. | `contacts.add_to_list`<br>`contacts.remove_from_list` |
+| Look up a company or sync its details. | `companies.get`<br>`companies.upsert` |
+| Read, sync or remove catalogue items. | `products.get`<br>`products.upsert`<br>`products.delete` |
+| List conversations, read a thread or record a new conversation. | `conversations.list`<br>`conversations.get`<br>`conversations.record` |
+| Reply to a thread or change its status. | `conversations.reply`<br>`conversations.set_status` |
+| Send an email or SMS. | `messages.send` |
+| Log one event or a batch of up to 100. | `events.log`<br>`events.log_batch` |
+
+## Working with the client
+
 All resources return typed dictionaries or None for 204. Use `zellwo.api` for model annotations. Pass JSON fields as keywords, UUIDs as strings, and a list to `events.log_batch`. For SKU updates omit unchanged fields and use decimal strings. The client uses a 10-second HTTPX timeout and retries transient reads twice. Set `retries=0` to disable. Writes are never automatically repeated. Inspect `sent` and `reason` on messages. Use stable keys for deliberate replay of sends or conversation records. Never blindly retry a reply or event.
 
-See the [Basic API](https://www.zellwo.com/docs/api/) for field definitions and [developer hub](https://www.zellwo.com/docs/) for MCP and the widget.
+## License
 
-See the [Basic API reference](https://www.zellwo.com/docs/api/) for authentication and field definitions. This SDK is available under the [MIT license](LICENSE).
+[MIT](LICENSE) © Zellwo.
