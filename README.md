@@ -22,10 +22,10 @@
 
 ## Installation
 
-Python 3.11 or later is required. Install the release in a virtual environment.
+Python 3.11 or later is required. Install [`zellwo`](https://pypi.org/project/zellwo/) from PyPI in a virtual environment.
 
 ```sh
-python -m pip install https://github.com/zellwo/zellwo-python/releases/download/v0.1.0/zellwo-0.1.0-py3-none-any.whl
+python -m pip install zellwo
 ```
 
 Run `python examples/quickstart.py` from the source checkout for an offline example with a mock HTTPX transport.
