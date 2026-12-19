@@ -8,12 +8,87 @@ from uuid import UUID
 from .transport import Resource
 
 
+class ArticleIn(TypedDict):
+    """ArticleIn fields in the Basic API."""
+
+    category: NotRequired[str]
+    content: NotRequired[str]
+    external_id: str
+    language: NotRequired[str]
+    published: NotRequired[bool]
+    title: NotRequired[str]
+
+
+class ArticleOut(TypedDict):
+    """ArticleOut fields in the Basic API."""
+
+    available_languages: list[str]
+    category: str
+    content: str
+    external_id: str
+    language: str
+    published: bool
+    slug: str
+    title: str
+
+
+class ArticleSearchOut(TypedDict):
+    """ArticleSearchOut fields in the Basic API."""
+
+    content: str
+    external_id: str
+    language: str
+    slug: str
+    title: str
+
+
 class AttachmentIn(TypedDict):
     """AttachmentIn fields in the Basic API."""
 
     base64: str
     content_type: NotRequired[str]
     name: str
+
+
+class AudienceIn(TypedDict):
+    """AudienceIn fields in the Basic API."""
+
+    name: str
+    rename_to: NotRequired[str | None]
+
+
+class AudienceOut(TypedDict):
+    """AudienceOut fields in the Basic API."""
+
+    id: str
+    name: str
+    type: str
+
+
+class CampaignDetailOut(TypedDict):
+    """CampaignDetailOut fields in the Basic API."""
+
+    audience: str | None
+    body: str | None
+    converted: int
+    id: str
+    name: str
+    replied: int
+    send_at: str | None
+    sent: int
+    status: str
+    subject: str | None
+
+
+class CampaignOut(TypedDict):
+    """CampaignOut fields in the Basic API."""
+
+    converted: int
+    id: str
+    name: str
+    replied: int
+    sent: int
+    status: str
 
 
 class CompanyIn(TypedDict):
@@ -27,6 +102,7 @@ class CompanyIn(TypedDict):
     industry: NotRequired[str]
     name: str
     phone: NotRequired[str]
+    properties: NotRequired[dict[str, Any] | None]
     tags: NotRequired[list[str] | None]
     vat_code: NotRequired[str]
     website: NotRequired[str]
@@ -37,6 +113,7 @@ class CompanyOut(TypedDict):
 
     address: str
     company_code: str
+    contacts: NotRequired[list[ContactSearchOut] | None]
     country: str
     created_at: str
     domain: str
@@ -48,7 +125,18 @@ class CompanyOut(TypedDict):
     phone: str
     properties: dict[str, Any]
     tags: list[str]
+    timeline: NotRequired[list[ProfileTimelineOut] | None]
     vat_code: str
+    website: str
+
+
+class CompanySearchOut(TypedDict):
+    """CompanySearchOut fields in the Basic API."""
+
+    domain: str
+    external_id: str | None
+    id: str
+    name: str
     website: str
 
 
@@ -57,6 +145,14 @@ class ContactAddedOut(TypedDict):
 
     added: bool
     member_count: int
+
+
+class ContactCompanyIn(TypedDict):
+    """ContactCompanyIn fields in the Basic API."""
+
+    external_id: str
+    name: NotRequired[str]
+    website: NotRequired[str]
 
 
 class ContactCompanyOut(TypedDict):
@@ -77,8 +173,11 @@ class ContactIdentifiers(TypedDict):
 class ContactIn(TypedDict):
     """ContactIn fields in the Basic API."""
 
+    add_to_lists: NotRequired[list[str] | None]
+    company: NotRequired[ContactCompanyIn | None]
     company_external_id: NotRequired[str | None]
     company_name: NotRequired[str]
+    crm_status: NotRequired[str | None]
     email: NotRequired[str | None]
     email_verified: NotRequired[bool]
     external_id: NotRequired[str | None]
@@ -88,6 +187,7 @@ class ContactIn(TypedDict):
     phone: NotRequired[str | None]
     phone_verified: NotRequired[bool]
     properties: NotRequired[dict[str, Any] | None]
+    remove_from_lists: NotRequired[list[str] | None]
 
 
 class ContactOut(TypedDict):
@@ -96,6 +196,7 @@ class ContactOut(TypedDict):
     blocked: bool
     company: ContactCompanyOut | None
     conversation_count: int
+    conversations: NotRequired[list[ConversationOut] | None]
     created_at: str
     crm_stage: str | None
     crm_status: str | None
@@ -111,10 +212,12 @@ class ContactOut(TypedDict):
     last_name: str | None
     marketing_opt_out: bool
     marketing_opt_out_at: str | None
+    orders: NotRequired[list[EventOut] | None]
     phone: str | None
     phone_verified: bool
     profile: str
     properties: dict[str, Any]
+    timeline: NotRequired[list[ProfileTimelineOut] | None]
 
 
 class ContactRef(TypedDict):
@@ -136,6 +239,17 @@ class ContactRemovedOut(TypedDict):
     removed: bool
 
 
+class ContactSearchOut(TypedDict):
+    """ContactSearchOut fields in the Basic API."""
+
+    email: str | None
+    external_id: str | None
+    first_name: str | None
+    id: str
+    last_name: str | None
+    phone: str | None
+
+
 class ContactSummary(TypedDict):
     """ContactSummary fields in the Basic API."""
 
@@ -148,6 +262,7 @@ class ContactSummary(TypedDict):
 class ConversationDetailOut(TypedDict):
     """ConversationDetailOut fields in the Basic API."""
 
+    assignee: NotRequired[str | None]
     category: str | None
     contact: ContactSummary | None
     created_at: str
@@ -155,6 +270,7 @@ class ConversationDetailOut(TypedDict):
     id: str
     messages: list[MessageOut]
     number: int
+    priority: NotRequired[int | None]
     solved_at: str | None
     status: str | None
     subject: str | None
@@ -164,12 +280,14 @@ class ConversationDetailOut(TypedDict):
 class ConversationOut(TypedDict):
     """ConversationOut fields in the Basic API."""
 
+    assignee: NotRequired[str | None]
     category: str | None
     contact: ContactSummary | None
     created_at: str
     external_reference: str
     id: str
     number: int
+    priority: NotRequired[int | None]
     solved_at: str | None
     status: str | None
     subject: str | None
@@ -201,11 +319,29 @@ class ConversationStatusIn(TypedDict):
     status: Literal['New', 'Open', 'Pending', 'On-Hold', 'Solved', 'Closed', 'Spam']
 
 
+class ConversationUpdateIn(TypedDict):
+    """ConversationUpdateIn fields in the Basic API."""
+
+    assignee: NotRequired[str | None]
+    conversation_id: str | int
+    priority: NotRequired[int | None]
+    status: NotRequired[Literal['New', 'Open', 'Pending', 'On-Hold', 'Solved', 'Closed', 'Spam'] | None]
+
+
 class ErrorOut(TypedDict):
     """ErrorOut fields in the Basic API."""
 
     detail: str
     field: NotRequired[str | None]
+
+
+class EventOut(TypedDict):
+    """EventOut fields in the Basic API."""
+
+    created_at: str
+    event_type: str
+    id: str
+    properties: dict[str, Any]
 
 
 class IngestEvent(TypedDict):
@@ -259,10 +395,12 @@ class MessageIn(TypedDict):
     attachments: NotRequired[list[AttachmentIn]]
     body: str
     channel: NotRequired[Literal['email', 'sms'] | None]
-    contact: ContactRef
+    contact: NotRequired[ContactRef | None]
+    conversation_id: NotRequired[str | int | None]
     department_id: NotRequired[int | None]
     external_reference: NotRequired[str]
     idempotency_key: NotRequired[str | None]
+    internal: NotRequired[bool]
     match: NotRequired[Literal['open', 'new']]
     subject: NotRequired[str]
 
@@ -286,8 +424,64 @@ class MessageSentOut(TypedDict):
     conversation_id: str
     created: bool
     message_id: str
+    number: NotRequired[int | None]
     reason: str | None
     sent: bool
+
+
+class NewsletterIn(TypedDict):
+    """NewsletterIn fields in the Basic API."""
+
+    audience: NotRequired[str]
+    body: NotRequired[str]
+    name: str
+    paused: NotRequired[bool]
+    subject: NotRequired[str]
+
+
+class NewsletterSendIn(TypedDict):
+    """NewsletterSendIn fields in the Basic API."""
+
+    audience: NotRequired[str]
+    body: NotRequired[str]
+    name: str
+    send_at: NotRequired[str | None]
+    subject: NotRequired[str]
+
+
+class PagedArticleSearchOut(TypedDict):
+    """PagedArticleSearchOut fields in the Basic API."""
+
+    count: int
+    items: list[ArticleSearchOut]
+
+
+class PagedAudienceOut(TypedDict):
+    """PagedAudienceOut fields in the Basic API."""
+
+    count: int
+    items: list[AudienceOut]
+
+
+class PagedCampaignOut(TypedDict):
+    """PagedCampaignOut fields in the Basic API."""
+
+    count: int
+    items: list[CampaignOut]
+
+
+class PagedCompanySearchOut(TypedDict):
+    """PagedCompanySearchOut fields in the Basic API."""
+
+    count: int
+    items: list[CompanySearchOut]
+
+
+class PagedContactSearchOut(TypedDict):
+    """PagedContactSearchOut fields in the Basic API."""
+
+    count: int
+    items: list[ContactSearchOut]
 
 
 class PagedConversationOut(TypedDict):
@@ -295,6 +489,27 @@ class PagedConversationOut(TypedDict):
 
     count: int
     items: list[ConversationOut]
+
+
+class PagedEventOut(TypedDict):
+    """PagedEventOut fields in the Basic API."""
+
+    count: int
+    items: list[EventOut]
+
+
+class PagedProductSearchOut(TypedDict):
+    """PagedProductSearchOut fields in the Basic API."""
+
+    count: int
+    items: list[ProductSearchOut]
+
+
+class PagedTaskOut(TypedDict):
+    """PagedTaskOut fields in the Basic API."""
+
+    count: int
+    items: list[TaskOut]
 
 
 class ProductOut(TypedDict):
@@ -325,6 +540,19 @@ class ProductOut(TypedDict):
     url: str
 
 
+class ProductSearchOut(TypedDict):
+    """ProductSearchOut fields in the Basic API."""
+
+    availability: str
+    currency: str
+    id: str
+    image_url: str | None
+    price: str | None
+    sku: str | None
+    title: str
+    url: str
+
+
 class ProductUpsertIn(TypedDict):
     """ProductUpsertIn fields in the Basic API."""
 
@@ -351,16 +579,28 @@ class ProductUpsertIn(TypedDict):
     url: NotRequired[str]
 
 
+class ProfileTimelineOut(TypedDict):
+    """ProfileTimelineOut fields in the Basic API."""
+
+    created_at: str
+    detail: str | None
+    title: str
+    type: str
+
+
 class RecordConversationIn(TypedDict):
     """RecordConversationIn fields in the Basic API."""
 
+    assignee: NotRequired[str | None]
     category: NotRequired[str | None]
     category_id: NotRequired[int | None]
     contact: ContactRef
     external_reference: NotRequired[str]
     idempotency_key: NotRequired[str | None]
+    internal_note: NotRequired[str | None]
     match: NotRequired[Literal['open', 'new']]
     message: NotRequired[RecordedMessageIn | None]
+    priority: NotRequired[int | None]
     status: NotRequired[Literal['New', 'Open', 'Pending', 'On-Hold', 'Solved', 'Closed', 'Spam'] | None]
     subject: NotRequired[str]
 
@@ -371,6 +611,7 @@ class RecordedConversationOut(TypedDict):
     conversation: ConversationOut
     created: bool
     message_id: str | None
+    note_id: NotRequired[str | None]
 
 
 class RecordedMessageIn(TypedDict):
@@ -382,11 +623,115 @@ class RecordedMessageIn(TypedDict):
     internal: NotRequired[bool]
 
 
+class TaskContact(TypedDict):
+    """TaskContact fields in the Basic API."""
+
+    email: NotRequired[str | None]
+    external_id: NotRequired[str | None]
+    phone: NotRequired[str | None]
+
+
+class TaskIn(TypedDict):
+    """TaskIn fields in the Basic API."""
+
+    assignee: NotRequired[str | None]
+    contact: NotRequired[TaskContact | None]
+    description: NotRequired[str]
+    due_at: NotRequired[str | None]
+    id: NotRequired[str | None]
+    status: NotRequired[Literal['open', 'in_progress', 'done', 'cancelled', 'failed']]
+    title: NotRequired[str]
+
+
+class TaskOut(TypedDict):
+    """TaskOut fields in the Basic API."""
+
+    assignee: str | None
+    completed_at: str | None
+    description: str
+    due_at: str | None
+    id: str
+    status: str
+    title: str
+
+
+class DeleteArticleQuery(TypedDict):
+    """DeleteArticleQuery fields in the Basic API."""
+
+    external_id: str
+
+
+class GetArticleQuery(TypedDict):
+    """GetArticleQuery fields in the Basic API."""
+
+    external_id: str
+    language: NotRequired[str]
+
+
+class SearchArticlesQuery(TypedDict):
+    """SearchArticlesQuery fields in the Basic API."""
+
+    limit: NotRequired[int]
+    offset: NotRequired[int]
+    q: str
+    language: NotRequired[str]
+
+
+class DeleteAudienceQuery(TypedDict):
+    """DeleteAudienceQuery fields in the Basic API."""
+
+    name: str
+
+
+class GetAudienceQuery(TypedDict):
+    """GetAudienceQuery fields in the Basic API."""
+
+    name: str
+
+
+class ListAudiencesQuery(TypedDict):
+    """ListAudiencesQuery fields in the Basic API."""
+
+    limit: NotRequired[int]
+    offset: NotRequired[int]
+    type: NotRequired[Literal['list', 'segment'] | None]
+
+
+class GetCampaignQuery(TypedDict):
+    """GetCampaignQuery fields in the Basic API."""
+
+    name: str
+
+
+class ListCampaignsQuery(TypedDict):
+    """ListCampaignsQuery fields in the Basic API."""
+
+    limit: NotRequired[int]
+    offset: NotRequired[int]
+    status: NotRequired[Literal['draft', 'scheduled', 'sending', 'paused', 'stopped', 'archived', 'completed'] | None]
+
+
+class DeleteCompanyQuery(TypedDict):
+    """DeleteCompanyQuery fields in the Basic API."""
+
+    external_id: NotRequired[str]
+    domain: NotRequired[str]
+
+
 class GetCompanyQuery(TypedDict):
     """GetCompanyQuery fields in the Basic API."""
 
     external_id: NotRequired[str]
     domain: NotRequired[str]
+    include: NotRequired[str | None]
+
+
+class SearchCompaniesQuery(TypedDict):
+    """SearchCompaniesQuery fields in the Basic API."""
+
+    limit: NotRequired[int]
+    offset: NotRequired[int]
+    q: str
 
 
 class DeleteContactQuery(TypedDict):
@@ -403,6 +748,17 @@ class GetContactQuery(TypedDict):
     external_id: NotRequired[str | None]
     email: NotRequired[str | None]
     phone: NotRequired[str | None]
+    include: NotRequired[str | None]
+
+
+class SearchContactsQuery(TypedDict):
+    """SearchContactsQuery fields in the Basic API."""
+
+    limit: NotRequired[int]
+    offset: NotRequired[int]
+    q: NotRequired[str | None]
+    company: NotRequired[str | None]
+    list: NotRequired[str | None]
 
 
 class RemoveContactFromListQuery(TypedDict):
@@ -416,10 +772,25 @@ class RemoveContactFromListQuery(TypedDict):
 class ListConversationsQuery(TypedDict):
     """ListConversationsQuery fields in the Basic API."""
 
+    limit: NotRequired[int]
+    offset: NotRequired[int]
+    q: NotRequired[str | None]
     external_id: NotRequired[str | None]
     email: NotRequired[str | None]
     phone: NotRequired[str | None]
     status: NotRequired[Literal['New', 'Open', 'Pending', 'On-Hold', 'Solved', 'Closed', 'Spam'] | None]
+    external_reference: NotRequired[str]
+
+
+class ListEventsQuery(TypedDict):
+    """ListEventsQuery fields in the Basic API."""
+
+    external_id: NotRequired[str | None]
+    email: NotRequired[str | None]
+    phone: NotRequired[str | None]
+    event_type: NotRequired[str]
+    since: NotRequired[str | None]
+    until: NotRequired[str | None]
     limit: NotRequired[int]
     offset: NotRequired[int]
 
@@ -436,12 +807,113 @@ class GetProductQuery(TypedDict):
     sku: str
 
 
+class SearchProductsQuery(TypedDict):
+    """SearchProductsQuery fields in the Basic API."""
+
+    limit: NotRequired[int]
+    offset: NotRequired[int]
+    q: NotRequired[str | None]
+    category: NotRequired[str | None]
+    availability: NotRequired[str | None]
+
+
+class DeleteTaskQuery(TypedDict):
+    """DeleteTaskQuery fields in the Basic API."""
+
+    id: str
+
+
+class GetTaskQuery(TypedDict):
+    """GetTaskQuery fields in the Basic API."""
+
+    id: str
+
+
+class ListTasksQuery(TypedDict):
+    """ListTasksQuery fields in the Basic API."""
+
+    limit: NotRequired[int]
+    offset: NotRequired[int]
+    external_id: NotRequired[str | None]
+    email: NotRequired[str | None]
+    phone: NotRequired[str | None]
+    status: NotRequired[Literal['open', 'in_progress', 'done', 'cancelled', 'failed'] | None]
+
+
+class Articles(Resource):
+    """Operations for articles."""
+
+    def delete(self, **query: Unpack[DeleteArticleQuery]) -> None:
+        """Delete an article and its translations."""
+        return cast(None, self.connection.request('DELETE', '/api/v1/articles', (204,), query=dict(query)))
+
+    def get(self, **query: Unpack[GetArticleQuery]) -> ArticleOut:
+        """Get article."""
+        return cast(ArticleOut, self.connection.request('GET', '/api/v1/articles', (200,), query=dict(query)))
+
+    def search(self, **query: Unpack[SearchArticlesQuery]) -> PagedArticleSearchOut:
+        """Search articles."""
+        return cast(PagedArticleSearchOut, self.connection.request('GET', '/api/v1/articles', (200,), query=dict(query)))
+
+    def upsert(self, **body: Unpack[ArticleIn]) -> ArticleOut:
+        """Save or publish an article."""
+        return cast(ArticleOut, self.connection.request('PUT', '/api/v1/articles', (200, 201), body=body))
+
+
+class Audiences(Resource):
+    """Operations for audiences."""
+
+    def delete(self, **query: Unpack[DeleteAudienceQuery]) -> None:
+        """Delete a fixed list."""
+        return cast(None, self.connection.request('DELETE', '/api/v1/audiences', (204,), query=dict(query)))
+
+    def get(self, **query: Unpack[GetAudienceQuery]) -> AudienceOut:
+        """Get audience."""
+        return cast(AudienceOut, self.connection.request('GET', '/api/v1/audiences', (200,), query=dict(query)))
+
+    def list(self, **query: Unpack[ListAudiencesQuery]) -> PagedAudienceOut:
+        """List audiences."""
+        return cast(PagedAudienceOut, self.connection.request('GET', '/api/v1/audiences', (200,), query=dict(query)))
+
+    def upsert(self, **body: Unpack[AudienceIn]) -> AudienceOut:
+        """Create or rename a fixed list."""
+        return cast(AudienceOut, self.connection.request('PUT', '/api/v1/audiences', (200, 201), body=body))
+
+
+class Campaigns(Resource):
+    """Operations for campaigns."""
+
+    def get(self, **query: Unpack[GetCampaignQuery]) -> CampaignDetailOut:
+        """Get campaign."""
+        return cast(CampaignDetailOut, self.connection.request('GET', '/api/v1/campaigns', (200,), query=dict(query)))
+
+    def list(self, **query: Unpack[ListCampaignsQuery]) -> PagedCampaignOut:
+        """List campaigns."""
+        return cast(PagedCampaignOut, self.connection.request('GET', '/api/v1/campaigns', (200,), query=dict(query)))
+
+    def send(self, **body: Unpack[NewsletterSendIn]) -> CampaignDetailOut:
+        """Send or schedule a newsletter."""
+        return cast(CampaignDetailOut, self.connection.request('POST', '/api/v1/campaigns', (200,), body=body))
+
+    def upsert(self, **body: Unpack[NewsletterIn]) -> CampaignDetailOut:
+        """Save or pause a newsletter."""
+        return cast(CampaignDetailOut, self.connection.request('PUT', '/api/v1/campaigns', (200, 201), body=body))
+
+
 class Companies(Resource):
     """Operations for companies."""
 
+    def delete(self, **query: Unpack[DeleteCompanyQuery]) -> None:
+        """Delete a company."""
+        return cast(None, self.connection.request('DELETE', '/api/v1/companies', (204,), query=dict(query)))
+
     def get(self, **query: Unpack[GetCompanyQuery]) -> CompanyOut:
-        """Get a company."""
+        """Get company."""
         return cast(CompanyOut, self.connection.request('GET', '/api/v1/companies', (200,), query=dict(query)))
+
+    def search(self, **query: Unpack[SearchCompaniesQuery]) -> PagedCompanySearchOut:
+        """Search companies."""
+        return cast(PagedCompanySearchOut, self.connection.request('GET', '/api/v1/companies', (200,), query=dict(query)))
 
     def upsert(self, **body: Unpack[CompanyIn]) -> CompanyOut:
         """Create or update a company."""
@@ -456,8 +928,12 @@ class Contacts(Resource):
         return cast(None, self.connection.request('DELETE', '/api/v1/contacts', (204,), query=dict(query)))
 
     def get(self, **query: Unpack[GetContactQuery]) -> ContactOut:
-        """Get a contact."""
+        """Get contact."""
         return cast(ContactOut, self.connection.request('GET', '/api/v1/contacts', (200,), query=dict(query)))
+
+    def search(self, **query: Unpack[SearchContactsQuery]) -> PagedContactSearchOut:
+        """Search contacts."""
+        return cast(PagedContactSearchOut, self.connection.request('GET', '/api/v1/contacts', (200,), query=dict(query)))
 
     def upsert(self, **body: Unpack[ContactIn]) -> ContactOut:
         """Create or update a contact."""
@@ -478,34 +954,50 @@ class Conversations(Resource):
     """Operations for conversations."""
 
     def list(self, **query: Unpack[ListConversationsQuery]) -> PagedConversationOut:
-        """List a contact's conversations."""
+        """Read or search conversations."""
         return cast(PagedConversationOut, self.connection.request('GET', '/api/v1/conversations', (200,), query=dict(query)))
 
     def record(self, **body: Unpack[RecordConversationIn]) -> RecordedConversationOut:
         """Record a conversation from your system."""
         return cast(RecordedConversationOut, self.connection.request('POST', '/api/v1/conversations', (200,), body=body))
 
-    def get(self, conversation_id: str) -> ConversationDetailOut:
+    def update(self, **body: Unpack[ConversationUpdateIn]) -> ConversationOut:
+        """Update a conversation."""
+        if type(number := body.get('conversation_id')) is int:
+            body['conversation_id'] = str(number)
+        return cast(ConversationOut, self.connection.request('PUT', '/api/v1/conversations', (200,), body=body))
+
+    def get(self, conversation_id: str | int) -> ConversationDetailOut:
         """Get a conversation with its messages."""
-        conversation_id = str(UUID(conversation_id))
+        conversation_id = str(conversation_id)
+        if not (conversation_id.isascii() and conversation_id.isdecimal()):
+            conversation_id = str(UUID(conversation_id))
         return cast(ConversationDetailOut, self.connection.request('GET', f'/api/v1/conversations/{conversation_id}', (200,)))
 
-    def reply(self, conversation_id: str, **body: Unpack[ConversationReplyIn]) -> ConversationReplyOut:
+    def reply(self, conversation_id: str | int, **body: Unpack[ConversationReplyIn]) -> ConversationReplyOut:
         """Reply on a conversation, or leave a note."""
-        conversation_id = str(UUID(conversation_id))
+        conversation_id = str(conversation_id)
+        if not (conversation_id.isascii() and conversation_id.isdecimal()):
+            conversation_id = str(UUID(conversation_id))
         return cast(ConversationReplyOut, self.connection.request('POST', f'/api/v1/conversations/{conversation_id}/messages', (200,), body=body))
 
-    def set_status(self, conversation_id: str, **body: Unpack[ConversationStatusIn]) -> ConversationOut:
+    def set_status(self, conversation_id: str | int, **body: Unpack[ConversationStatusIn]) -> ConversationOut:
         """Change a conversation's status."""
-        conversation_id = str(UUID(conversation_id))
+        conversation_id = str(conversation_id)
+        if not (conversation_id.isascii() and conversation_id.isdecimal()):
+            conversation_id = str(UUID(conversation_id))
         return cast(ConversationOut, self.connection.request('POST', f'/api/v1/conversations/{conversation_id}/status', (200,), body=body))
 
 
 class Events(Resource):
     """Operations for events."""
 
+    def list(self, **query: Unpack[ListEventsQuery]) -> PagedEventOut:
+        """List a contact's events."""
+        return cast(PagedEventOut, self.connection.request('GET', '/api/v1/events', (200,), query=dict(query)))
+
     def log(self, *, event: str, **properties: Any) -> None:
-        """Log an event."""
+        """Log one event or a batch."""
         body = {'event': event, **properties}
         return cast(None, self.connection.request('POST', '/api/v1/events', (204,), body=body))
 
@@ -521,7 +1013,9 @@ class Messages(Resource):
     """Operations for messages."""
 
     def send(self, **body: Unpack[MessageIn]) -> MessageSentOut:
-        """Send an email or SMS to a contact."""
+        """Send a message, reply or leave a note."""
+        if type(number := body.get('conversation_id')) is int:
+            body['conversation_id'] = str(number)
         return cast(MessageSentOut, self.connection.request('POST', '/api/v1/messages', (200, 201), body=body))
 
 
@@ -533,9 +1027,33 @@ class Products(Resource):
         return cast(None, self.connection.request('DELETE', '/api/v1/products', (204,), query=dict(query)))
 
     def get(self, **query: Unpack[GetProductQuery]) -> ProductOut:
-        """Get a product."""
+        """Get product."""
         return cast(ProductOut, self.connection.request('GET', '/api/v1/products', (200,), query=dict(query)))
+
+    def search(self, **query: Unpack[SearchProductsQuery]) -> PagedProductSearchOut:
+        """Search products."""
+        return cast(PagedProductSearchOut, self.connection.request('GET', '/api/v1/products', (200,), query=dict(query)))
 
     def upsert(self, **body: Unpack[ProductUpsertIn]) -> ProductOut:
         """Create or update a product."""
         return cast(ProductOut, self.connection.request('PUT', '/api/v1/products', (200, 201), body=body))
+
+
+class Tasks(Resource):
+    """Operations for tasks."""
+
+    def delete(self, **query: Unpack[DeleteTaskQuery]) -> None:
+        """Delete a task."""
+        return cast(None, self.connection.request('DELETE', '/api/v1/tasks', (204,), query=dict(query)))
+
+    def get(self, **query: Unpack[GetTaskQuery]) -> TaskOut:
+        """Get task."""
+        return cast(TaskOut, self.connection.request('GET', '/api/v1/tasks', (200,), query=dict(query)))
+
+    def list(self, **query: Unpack[ListTasksQuery]) -> PagedTaskOut:
+        """List tasks."""
+        return cast(PagedTaskOut, self.connection.request('GET', '/api/v1/tasks', (200,), query=dict(query)))
+
+    def upsert(self, **body: Unpack[TaskIn]) -> TaskOut:
+        """Save or complete a follow-up."""
+        return cast(TaskOut, self.connection.request('PUT', '/api/v1/tasks', (200, 201), body=body))

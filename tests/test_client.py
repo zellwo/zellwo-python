@@ -18,7 +18,7 @@ class ClientTests(unittest.TestCase):
             with self.subTest(case=path.stem):
                 fixture = json.loads(path.read_text())
                 request = fixture['request']
-                group, method = names[fixture['operationId']].split('.')
+                group, method = names[fixture.get('binding', fixture['operationId'])].split('.')
                 params = fixture['pathParams']
                 body = request.get('body')
                 query = {key: int(value) if key in ('limit', 'offset') else value for key, value in request['query'].items()}

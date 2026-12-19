@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "zellwo"
-version = "0.1.0"
+version = "0.2.0"
 description = "Typed server client for the Zellwo Basic API"
 readme = "README.md"
 license = "MIT"

@@ -96,7 +96,7 @@ class Connection:
         self.timeout = timeout
         self.http = httpx.Client(
             base_url=workspace_origin(workspace),
-            headers={'Authorization': f'Bearer {token}', 'User-Agent': 'zellwo-python/0.1.0', 'Accept': 'application/json'},
+            headers={'Authorization': f'Bearer {token}', 'User-Agent': 'zellwo-python/0.2.0', 'Accept': 'application/json'},
             follow_redirects=False,
             timeout=timeout,
             transport=transport,

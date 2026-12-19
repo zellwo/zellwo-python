@@ -9,9 +9,9 @@
 
 <h1 align="center">Python SDK</h1>
 
-<p align="center">Sync contacts, log events and manage conversations with the Zellwo Basic API.</p>
+<p align="center">Manage contacts, conversations, articles and newsletters with the Zellwo Basic API.</p>
 <p align="center">
-  <a href="https://github.com/zellwo/zellwo-python/releases/tag/v0.1.0">v0.1.0</a> · Python 3.11+ · <a href="LICENSE">MIT</a>
+  <a href="https://github.com/zellwo/zellwo-python/releases/tag/v0.2.0">v0.2.0</a> · Python 3.11+ · <a href="LICENSE">MIT</a>
 </p>
 <p align="center">
   <a href="https://www.zellwo.com/docs/sdk/">SDK guide</a> ·
@@ -33,13 +33,17 @@
 
 ## Installation
 
+SDK 0.2.0 supports Zellwo Basic API 1.2.0 with 40 methods across 10 resources. Use a single request to save a signup, record a support form with a private note, publish an article or schedule a newsletter.
+
+The SDK calls the Basic API only. Each method sends one workspace request. Zellwo applies the same permissions, consent and delivery rules as the workspace UI. The Advanced API provides the full set of workspace actions.
+
 Python 3.11 or later is required. Install [`zellwo`](https://pypi.org/project/zellwo/) from PyPI in a virtual environment.
 
 ```sh
 python -m pip install zellwo
 ```
 
-Run `python examples/quickstart.py` from the source checkout for an offline example with a mock HTTPX transport.
+From the source checkout, run `python examples/quickstart.py` and `python examples/workflows.py` offline using the included HTTPX mocks.
 
 ## Quickstart
 
@@ -59,28 +63,61 @@ with Zellwo(os.environ['ZELLWO_WORKSPACE'], os.environ['ZELLWO_TOKEN']) as clien
         raise
 ```
 
+## One-call workflows
+
+Each call below uses an initialized client. Recording a form submission can trigger the workspace's usual replies to the customer. The internal note stays private.
+
+```python
+record = client.conversations.record(
+    contact={'external_id': 'shop-42'},
+    external_reference='order:93',
+    subject='Size',
+    internal_note='Customer submitted a size check in My Orders.',
+    message={'body': 'Size check'},
+    idempotency_key='order:93:size',
+)
+```
+
+Save one language at a time. To add a translation, send the same external ID with a different language and the translated title and content. Publishing makes all saved languages public.
+
+```python
+article = client.articles.upsert(
+    external_id='article-1',
+    title='Shipping',
+    content='Courier delivery',
+    category='delivery',
+    language='en',
+    published=True,
+)
+```
+
 ## Features
 
-All 18 Basic API operations are available in v0.1.0. Use the [JavaScript widget](https://www.zellwo.com/docs/js/) for browser chat and tracking.
+| Resource | Methods |
+| --- | --- |
+| `contacts` | `get`, `search`, `upsert`, `delete`, `add_to_list`, `remove_from_list` |
+| `companies` | `get`, `search`, `upsert`, `delete` |
+| `conversations` | `list`, `get`, `record`, `update`, `reply`, `set_status` |
+| `messages` | `send` |
+| `products` | `get`, `search`, `upsert`, `delete` |
+| `events` | `list`, `log`, `log_batch` |
+| `tasks` | `get`, `list`, `upsert`, `delete` |
+| `articles` | `get`, `search`, `upsert`, `delete` |
+| `campaigns` | `get`, `list`, `upsert`, `send` |
+| `audiences` | `get`, `list`, `upsert`, `delete` |
 
-| Basic API methods |
-| --- |
-| **Find, create, update or delete a contact.**<br>`contacts.get` `contacts.upsert` `contacts.delete` |
-| **Add a contact to a list or remove them.**<br>`contacts.add_to_list` `contacts.remove_from_list` |
-| **Look up a company or sync its details.**<br>`companies.get` `companies.upsert` |
-| **Read, sync or remove catalogue items.**<br>`products.get` `products.upsert` `products.delete` |
-| **List conversations, read a thread or record a new conversation.**<br>`conversations.list` `conversations.get` `conversations.record` |
-| **Reply to a thread or change its status.**<br>`conversations.reply` `conversations.set_status` |
-| **Send an email or SMS.**<br>`messages.send` |
-| **Log one event or a batch of up to 100.**<br>`events.log` `events.log_batch` |
+Default integration tokens lack Tasks, Marketing and Knowledge access. Use a token with the required area grants. Named list changes require Marketing edit. `campaigns.upsert` saves a draft or pauses a newsletter with `paused=True`. Use `campaigns.send` with its name to send now or supply `send_at` to schedule. Check campaign status by name after a timeout. Never retry a launch automatically.
 
-## Working with the client
+Use the conversation number without a prefix or the conversation UUID.
 
-All resources return typed dictionaries or None for 204. Use `zellwo.api` for model annotations. Pass JSON fields as keywords, UUIDs as strings, and a list to `events.log_batch`. For SKU updates omit unchanged fields and use decimal strings. The client uses a 10-second HTTPX timeout and retries transient reads twice. Set `retries=0` to disable. Writes are never automatically repeated. Inspect `sent` and `reason` on messages. Use stable keys for deliberate replay of sends or conversation records. Never blindly retry a reply or event.
+```python
+with Zellwo(os.environ['ZELLWO_WORKSPACE'], os.environ['ZELLWO_TOKEN']) as client:
+    client.messages.send(conversation_id=3363, body='Address checked with the warehouse.', internal=True)
+```
 
-## License
+All resources return typed dictionaries or None for 204. Use `zellwo.api` for model annotations. Pass JSON fields as keywords, UUIDs as strings, and a list to `events.log_batch`. For SKU updates omit unchanged fields and use decimal strings. The client uses a 10-second HTTPX timeout and retries transient reads twice. Set `retries=0` to disable. Writes are never automatically repeated. Inspect `sent` and `reason` on messages. Use stable keys for contact sends and conversation records. Check the thread before repeating an uncertain reply or note. Avoid replaying an uncertain event.
 
-[MIT](LICENSE) © Zellwo.
+See the [Basic API reference](https://www.zellwo.com/docs/api/) for authentication and field definitions. This SDK is available under the [MIT license](LICENSE).
 
 ---
 
