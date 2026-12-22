@@ -11,7 +11,7 @@
 
 <p align="center">Manage contacts, conversations, articles and newsletters with the Zellwo Basic API.</p>
 <p align="center">
-  <a href="https://github.com/zellwo/zellwo-python/releases/tag/v0.2.0">v0.2.0</a> · Python 3.11+ · <a href="LICENSE">MIT</a>
+  <a href="https://github.com/zellwo/zellwo-python/releases/tag/v0.3.0">v0.3.0</a> · Python 3.11+ · <a href="LICENSE">MIT</a>
 </p>
 <p align="center">
   <a href="https://www.zellwo.com/docs/sdk/">SDK guide</a> ·
@@ -33,9 +33,9 @@
 
 ## Installation
 
-SDK 0.2.0 supports Zellwo Basic API 1.2.0 with 40 methods across 10 resources. Use a single request to save a signup, record a support form with a private note, publish an article or schedule a newsletter.
+SDK 0.3.0 supports Zellwo Basic API 1.3.0 with 40 methods across 10 resources. Use a single request to save a signup, record a support form with a private note, publish an article or schedule a newsletter.
 
-The SDK calls the Basic API only. Each method sends one workspace request. Zellwo applies the same permissions, consent and delivery rules as the workspace UI. The Advanced API provides the full set of workspace actions.
+The typed methods call the Basic API. Each method sends one workspace request. Zellwo applies the same permissions, consent and delivery rules as the workspace UI. For a call without a typed method see [Any other API path](#any-other-api-path).
 
 Python 3.11 or later is required. Install [`zellwo`](https://pypi.org/project/zellwo/) from PyPI in a virtual environment.
 
@@ -116,6 +116,16 @@ with Zellwo(os.environ['ZELLWO_WORKSPACE'], os.environ['ZELLWO_TOKEN']) as clien
 ```
 
 All resources return typed dictionaries or None for 204. Use `zellwo.api` for model annotations. Pass JSON fields as keywords, UUIDs as strings, and a list to `events.log_batch`. For SKU updates omit unchanged fields and use decimal strings. The client uses a 10-second HTTPX timeout and retries transient reads twice. Set `retries=0` to disable. Writes are never automatically repeated. Inspect `sent` and `reason` on messages. Use stable keys for contact sends and conversation records. Check the thread before repeating an uncertain reply or note. Avoid replaying an uncertain event.
+
+## Any other API path
+
+`client.request` calls any API path the token may use, over the same connection, token and error types as the typed methods.
+
+```python
+page = client.request('GET', '/api/v1/contacts', query={'q': 'alex', 'limit': 20}, timeout=30)
+```
+
+Paths and answers called this way are not covered by SDK versioning. See the [API reference](https://www.zellwo.com/docs/api/). The path starts with `/api/` and carries no host, query, fragment or `..` segment. Percent-encode its values. The answer is the decoded JSON of any type, or None when it is empty. `timeout` and `retries` replace the client's for this call. Only GET is ever retried.
 
 See the [Basic API reference](https://www.zellwo.com/docs/api/) for authentication and field definitions. This SDK is available under the [MIT license](LICENSE).
 

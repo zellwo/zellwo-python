@@ -1,11 +1,11 @@
 """Server-side client for the Zellwo Basic API."""
 
-from typing import Self
+from typing import Any, Self
 
 import httpx
 
 from .api import Articles, Audiences, Campaigns, Companies, Contacts, Conversations, Events, Messages, Products, Tasks
-from .transport import ApiError, Connection, InvalidResponse, RequestTimeout, TransportError, ZellwoError
+from .transport import ApiError, Connection, InvalidResponse, RequestTimeout, TransportError, ZellwoError, require_api_path
 
 __all__ = ['Zellwo', 'ApiError', 'InvalidResponse', 'RequestTimeout', 'TransportError', 'ZellwoError']
 
@@ -25,6 +25,15 @@ class Zellwo:
         self.events = Events(self.connection)
         self.messages = Messages(self.connection)
         self.conversations = Conversations(self.connection)
+
+    def request(
+        self, method: str, path: str, *, query: dict[str, Any] | None = None, body: Any = None, timeout: float | None = None, retries: int | None = None
+    ) -> Any:
+        """Call any API path the token may use and return its decoded JSON, or None for an empty answer.
+
+        Paths and answers are not covered by SDK versioning. `timeout` and `retries` replace the client's for this call.
+        """
+        return self.connection.request(method, require_api_path(path), None, query=query, body=body, timeout=timeout, retries=retries)
 
     def close(self) -> None:
         """Release pooled connections."""

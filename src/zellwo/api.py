@@ -342,6 +342,7 @@ class EventOut(TypedDict):
     event_type: str
     id: str
     properties: dict[str, Any]
+    refunded: NotRequired[str | None]
 
 
 class IngestEvent(TypedDict):

@@ -88,6 +88,62 @@ class ClientTests(unittest.TestCase):
                 second.contacts.get(external_id='42')
             self.assertEqual(requests, [('acme.zellwo.com', 'Bearer one'), ('shop.example.com', 'Bearer two')])
 
+    def test_request_accepts_any_success_and_any_json(self) -> None:
+        requests = []
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            requests.append((request.method, str(request.url), request.headers['authorization'], request.content, request.extensions['timeout']['read']))
+            return next(replies)
+
+        with Zellwo('acme', 'one', transport=httpx.MockTransport(handle)) as client:
+            for reply, expected in (
+                (httpx.Response(200, json={'id': 1}), {'id': 1}),
+                (httpx.Response(202, json=[{'id': 1}]), [{'id': 1}]),
+                (httpx.Response(204), None),
+                (httpx.Response(200), None),
+            ):
+                with self.subTest(status=reply.status_code, expected=expected):
+                    replies = iter([reply])
+                    self.assertEqual(
+                        client.request('GET', '/api/v1/contacts', query={'q': 'a+b', 'tag': ['x', None, 'y'], 'open': True, 'skip': None}, timeout=45), expected
+                    )
+                    self.assertEqual(requests.pop(), ('GET', 'https://acme.zellwo.com/api/v1/contacts?q=a%2Bb&tag=x&tag=y&open=true', 'Bearer one', b'', 45))
+            replies = iter([httpx.Response(200, text='oops')])
+            with self.assertRaises(InvalidResponse):
+                client.request('GET', '/api/v1/contacts')
+
+    def test_request_sends_a_write_once_and_keeps_the_refusal(self) -> None:
+        for method, status, retries, attempts in (('POST', 503, None, 1), ('GET', 503, None, 3), ('GET', 503, 0, 1), ('POST', 409, None, 1)):
+            with self.subTest(method=method, status=status, retries=retries), patch('zellwo.transport.time.sleep'):
+                sent = []
+                reply = lambda request: sent.append(request.content) or httpx.Response(status, json={'detail': 'Refused', 'field': 'email'})  # noqa: B023, E731
+                with Zellwo('acme', 'one', transport=httpx.MockTransport(reply)) as client, self.assertRaises(ApiError) as caught:
+                    client.request(method, '/api/v1/contacts', body={'id': 1}, retries=retries)
+                self.assertEqual((caught.exception.status, caught.exception.detail, caught.exception.field), (status, 'Refused', 'email'))
+                self.assertEqual(sent, [b'{"id":1}'] * attempts)
+
+    def test_request_refuses_a_path_outside_the_workspace_api(self) -> None:
+        with Zellwo('acme', 'one', transport=httpx.MockTransport(lambda request: self.fail('unexpected request'))) as client:
+            for path in (
+                'https://other.example.com/api/x',
+                '//other.example.com/api/x',
+                '/other',
+                '/api',
+                '/api/../admin',
+                '/api/v1/..',
+                '/api/%2e%2E/admin',
+                '/api/v1/.%2e%2fadmin',
+                '/api/x%5c..%5cadmin',
+                '/api/x\\..\\admin',
+                '/api/x?a=1',
+                '/api/x#a',
+                '/api/x y',
+                '/api/x%2',
+                '/api/x\n',
+            ):
+                with self.subTest(path=path), self.assertRaises(ValueError):
+                    client.request('GET', path)
+
     def test_invalid_configuration_and_batches(self) -> None:
         for workspace in ('', 'http://example.com', 'https://a@b', 'https://a/b', 'https://a?b', 'https://a#b', 'a/b'):
             with self.subTest(workspace=workspace), self.assertRaises(ValueError):
